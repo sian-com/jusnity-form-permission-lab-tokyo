@@ -1,4 +1,4 @@
-name: jusnity-lab-d098-main
+name: jusnity-lab-d098-solution
 
 services:
   db:
@@ -9,6 +9,8 @@ services:
       POSTGRES_PASSWORD: demo_pg_root_pass_change_me
     volumes:
       - ./db/init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    networks:
+      - backend
     healthcheck:
       # 初期化用の一時サーバー（Unix ソケットのみ）ではなく、init.sql 適用後の本番待受（TCP）を待つ
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d lab_forms"]
@@ -23,6 +25,15 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    expose:
+      - "8000"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - frontend
+      - backend
 
   gateway:
     image: nginx:1.27-alpine
@@ -32,3 +43,10 @@ services:
       - api
     ports:
       - "127.0.0.1:${LAB_PORT:-20860}:8080"
+    networks:
+      - frontend
+
+networks:
+  frontend:
+  backend:
+    internal: true

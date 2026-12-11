@@ -19,11 +19,11 @@ CREATE TABLE lab_forms (
     form_id              serial PRIMARY KEY,
     form_code            text UNIQUE NOT NULL,
     title                text NOT NULL,
-    response_visibility  text NOT NULL DEFAULT 'all_respondents',
+    response_visibility  text NOT NULL DEFAULT 'staff_only',
     has_personal_fields  boolean NOT NULL DEFAULT TRUE,
     status               text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'open', 'closed')),
     created_by           integer NOT NULL REFERENCES lab_accounts(account_id),
-    registered_to_client boolean NOT NULL DEFAULT FALSE,
+    registered_to_client boolean NOT NULL DEFAULT TRUE,
     settings_version     integer NOT NULL DEFAULT 1,
     created_at           timestamptz NOT NULL DEFAULT now()
 );
@@ -73,9 +73,9 @@ INSERT INTO lab_accounts (account_id, login_token, role, display_name) VALUES
     (16, 'tok_resp_06',         'respondent',      '伊藤 彩'),
     (17, 'tok_resp_07',         'respondent',      '未申込の利用者（デモ）');
 
--- 設定ミス：申込者全員が回答一覧を見られる設定のまま公開され、発注者の確認一覧にも登録されていない
+-- 修正（権限設定層）：回答一覧は運営担当だけ。発注者の確認一覧にも登録する
 INSERT INTO lab_forms (form_code, title, response_visibility, has_personal_fields, status, created_by, registered_to_client) VALUES
-    ('F-EV-01', 'デモイベント参加申込フォーム', 'all_respondents', TRUE, 'open',   1, FALSE),
+    ('F-EV-01', 'デモイベント参加申込フォーム', 'staff_only',      TRUE, 'open',   1, TRUE),
     ('F-SV-02', 'デモ満足度アンケート',         'staff_only',      TRUE, 'closed', 2, TRUE);
 
 INSERT INTO lab_responses (form_id, respondent_id, full_name, nickname, birth_date, email)
